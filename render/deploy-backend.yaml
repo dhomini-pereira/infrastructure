@@ -1,23 +1,2 @@
-
-name: Deploy Backend - Render
-
-on:
-  push:
-    branches:
-      - master
-
-  workflow_dispatch:
-
-jobs:
-  deploy:
-    name: Deploy to Render
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Trigger Render Deploy
-        run: |
-          curl --fail --request POST \
-            "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+# GitHub reusable workflows must live under .github/workflows.
+# The callable Render backend pipeline is ../.github/workflows/deploy-backend.yaml.
