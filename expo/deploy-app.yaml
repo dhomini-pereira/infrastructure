@@ -1,16 +1,10 @@
 name: Mobile Build & OTA Update
 
 on:
-  workflow_call:
-    inputs:
-      project_name:
-        description: Cloudflare Pages project name
-        required: true
-        type: string
-      expo_access_token:
-        description: Expo access token for EAS CLI
-        required: true
-        type: string
+  push:
+    branches:
+      - master
+  workflow_dispatch:
 jobs:
   ota-update:
     name: Publish OTA Update
@@ -34,7 +28,7 @@ jobs:
         uses: expo/expo-github-action@v8
         with:
           eas-version: latest
-          token: ${{ inputs.expo_access_token }}
+          token: ${{ secrets.EXPO_ACCESS_TOKEN }}
 
       - name: Publish OTA update
         run: eas update --branch production --message "OTA update from commit ${{ github.sha }}" --non-interactive
@@ -62,7 +56,7 @@ jobs:
         uses: expo/expo-github-action@v8
         with:
           eas-version: latest
-          token: ${{ inputs.expo_access_token }}
+          token: ${{ secrets.EXPO_ACCESS_TOKEN }}
 
       - name: Build APK with EAS
         run: eas build --platform android --profile apk --non-interactive --wait
@@ -77,13 +71,13 @@ jobs:
           fi
 
           echo "Downloading APK from: $BUILD_URL"
-          curl -L -o "${{ inputs.project_name }}.apk" "$BUILD_URL"
-          ls -lh "${{ inputs.project_name }}.apk"
+          curl -L -o "${{ secrets.PROJECT_NAME }}.apk" "$BUILD_URL"
+          ls -lh "${{ secrets.PROJECT_NAME }}.apk"
 
       - name: Upload APK as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.project_name }}-android-apk
-          path: ${{ inputs.project_name }}.apk
+          name: ${{ secrets.PROJECT_NAME }}-android-apk
+          path: ${{ secrets.PROJECT_NAME }}.apk
           if-no-files-found: warn
           retention-days: 90
