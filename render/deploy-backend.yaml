@@ -1,2 +1,0 @@
-# GitHub reusable workflows must live under .github/workflows.
-# The callable Render backend pipeline is ../.github/workflows/deploy-backend.yaml.
