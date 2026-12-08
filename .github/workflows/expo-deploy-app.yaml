@@ -1,10 +1,9 @@
 name: Mobile Build & OTA Update
 
 on:
-  push:
-    branches:
-      - master
+  workflow_call:
   workflow_dispatch:
+
 jobs:
   ota-update:
     name: Publish OTA Update
@@ -30,7 +29,7 @@ jobs:
           eas-version: latest
           token: ${{ secrets.EXPO_ACCESS_TOKEN }}
 
-      - name: Publish OTA update
+      - name: Publish OTA Update
         run: eas update --branch production --message "OTA update from commit ${{ github.sha }}" --non-interactive
 
   build-apk:
@@ -45,7 +44,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
           cache-dependency-path: package-lock.json
 
@@ -66,8 +65,8 @@ jobs:
           BUILD_URL=$(eas build:list --platform android --status finished --limit 1 --json --non-interactive | jq -r '.[0].artifacts.buildUrl')
 
           if [ -z "$BUILD_URL" ] || [ "$BUILD_URL" = "null" ]; then
-            echo "Could not extract APK URL from EAS. Check the EAS dashboard."
-            exit 0
+            echo "Could not extract APK URL from EAS."
+            exit 1
           fi
 
           echo "Downloading APK from: $BUILD_URL"
@@ -79,5 +78,5 @@ jobs:
         with:
           name: ${{ secrets.PROJECT_NAME }}-android-apk
           path: ${{ secrets.PROJECT_NAME }}.apk
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 90
